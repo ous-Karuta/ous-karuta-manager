@@ -83,7 +83,7 @@ export function render() {
   const section = checked("section");
   for (const el of document.querySelectorAll("[data-section]")) el.hidden = el.dataset.section !== section;
   bySlot =schedulelist();
-  renderShift(bySlot);
+  RenderShift(bySlot);
   renderMembers();
   renderLog();
 }
