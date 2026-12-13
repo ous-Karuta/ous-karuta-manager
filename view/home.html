@@ -1,0 +1,131 @@
+<!-- ホーム画面 -->
+<section data-screen="home" hidden>
+  <div class="card me">
+    <div><p class="name" id="my-name"></p><p class="sub" id="my-grade"></p></div>
+    <label class="inline">現在の級
+      <select id="my-rank" data-change="rank">
+        <option value="A">A級</option>
+        <option value="B">B級</option>
+        <option value="C">C級</option>
+        <option value="D">D級</option>
+        <option value="E">E級</option>
+      </select>
+    </label>
+  </div>
+  <button type="button" class="btn primary big" data-act="new-request">＋ 対戦希望を投稿する</button>
+
+  <h2 data-heading="games">成立した対戦</h2>
+  <div class="list" id="list-games"></div>
+  <h2 data-heading="to-me">あなた宛て</h2>
+  <div class="list" id="list-to-me"></div>
+  <h2 data-heading="my-rank">あなたの級向けの募集</h2>
+  <div class="list" id="list-my-rank"></div>
+  <h2 data-heading="others">その他の募集</h2>
+  <div class="list" id="list-others"></div>
+  <p class="empty" id="no-requests">いま申し込める募集はありません。</p>
+  <h2 data-heading="mine">自分の募集</h2>
+  <div class="list" id="list-mine"></div>
+</section>
+
+<!-- 成立した対戦 1件分 -->
+<template id="tpl-game">
+  <article class="card card-ok">
+    <div class="row between"><strong data-slot="when"></strong><span class="tag tag-new">成立</span></div>
+    <p><span data-slot="opponent"></span> さんと対戦</p>
+    <div class="row gap">
+      <button type="button" class="btn primary" data-act="record">結果を記録</button>
+      <button type="button" class="btn ghost" data-act="cancel">取りやめる</button>
+    </div>
+  </article>
+</template>
+
+<!-- 他の人の募集 1件分 -->
+<template id="tpl-request">
+  <article class="card">
+    <p class="eyebrow" data-slot="eyebrow" hidden>あなたを指名しています</p>
+    <strong class="when" data-slot="when"></strong>
+    <div class="row"><span data-slot="name"></span><span class="rank" data-slot="rank"></span></div>
+    <div class="row"><span class="tag" data-slot="last"></span><span class="tag tag-warn" data-slot="recent" hidden>⚠️ 直近対戦済</span></div>
+    <p class="sub">相手の希望：<span data-slot="wants"></span></p>
+    <p class="comment" data-slot="comment"></p>
+    <button type="button" class="btn primary" data-act="accept">対戦を申し込む（確定）</button>
+  </article>
+</template>
+
+<!-- 自分の募集 1件分 -->
+<template id="tpl-my-request">
+  <article class="card">
+    <div class="row between"><strong class="when" data-slot="when"></strong><span class="tag">募集中</span></div>
+    <p class="sub">相手の希望：<span data-slot="wants"></span></p>
+    <p class="comment" data-slot="comment"></p>
+    <button type="button" class="btn ghost" data-act="cancel">取消</button>
+  </article>
+</template>
+
+<!-- 対戦希望の投稿フォーム -->
+<dialog id="dialog-request">
+  <form class="sheet" data-submit="submit-request" data-change="request-form">
+    <div class="row between"><h3>対戦希望を投稿</h3><button type="button" class="btn ghost small" data-act="close">閉じる</button></div>
+
+    <p class="label">希望曜日</p>
+    <div class="chips">
+      <label><input type="radio" name="day" value="月" checked><span>月</span></label>
+      <label><input type="radio" name="day" value="火"><span>火</span></label>
+      <label><input type="radio" name="day" value="水"><span>水</span></label>
+      <label><input type="radio" name="day" value="木"><span>木</span></label>
+      <label><input type="radio" name="day" value="金"><span>金</span></label>
+      <label><input type="radio" name="day" value="土"><span>土</span></label>
+      <label><input type="radio" name="day" value="date"><span>日付指定</span></label>
+    </div>
+    <input type="date" id="req-date" hidden>
+
+    <p class="label">希望コマ</p>
+    <div class="chips">
+      <label><input type="radio" name="slot" value="1限"><span>1限</span></label>
+      <label><input type="radio" name="slot" value="2限"><span>2限</span></label>
+      <label><input type="radio" name="slot" value="昼休み" checked><span>昼休み</span></label>
+      <label><input type="radio" name="slot" value="3限"><span>3限</span></label>
+      <label><input type="radio" name="slot" value="4限"><span>4限</span></label>
+      <label><input type="radio" name="slot" value="5限"><span>5限</span></label>
+      <label><input type="radio" name="slot" value="6限"><span>6限</span></label>
+      <label><input type="radio" name="slot" value="終日・相談"><span>終日・相談</span></label>
+    </div>
+
+    <p class="label">募集方法</p>
+    <div class="chips">
+      <label><input type="radio" name="mode" value="rank" checked><span>級で募集</span></label>
+      <label><input type="radio" name="mode" value="name"><span>名指しで募集</span></label>
+      <label><input type="radio" name="mode" value="both"><span>両方</span></label>
+    </div>
+
+    <div class="group" id="req-by-rank">
+      <p class="label">希望する級（複数可）</p>
+      <div class="chips">
+        <label><input type="checkbox" name="rank" value="A"><span>A級</span></label>
+        <label><input type="checkbox" name="rank" value="B"><span>B級</span></label>
+        <label><input type="checkbox" name="rank" value="C"><span>C級</span></label>
+        <label><input type="checkbox" name="rank" value="D"><span>D級</span></label>
+        <label><input type="checkbox" name="rank" value="E"><span>E級</span></label>
+      </div>
+    </div>
+    <div class="group" id="req-by-name" hidden>
+      <p class="label">指名する相手（複数可）</p>
+      <div class="list" id="req-people"></div>
+    </div>
+
+    <label for="req-comment">一言メモ（任意）</label>
+    <input id="req-comment" maxlength="100" placeholder="例：1試合だけでもOKです">
+    <button class="btn primary big">投稿する</button>
+  </form>
+</dialog>
+
+<!-- 指名する相手の候補 1人分 -->
+<template id="tpl-person">
+  <label class="person">
+    <input type="checkbox" name="person">
+    <span>
+      <span class="row between"><strong data-slot="name"></strong><span class="rank" data-slot="rank"></span></span>
+      <span class="row"><span class="tag tag-join" data-slot="joins" hidden>このコマ参加予定</span><span class="tag" data-slot="last"></span><span class="tag tag-warn" data-slot="recent" hidden>⚠️ 直近対戦済</span></span>
+    </span>
+  </label>
+</template>

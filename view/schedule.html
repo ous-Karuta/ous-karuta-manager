@@ -1,0 +1,165 @@
+<!-- 予定・部員画面 -->
+<section data-screen="schedule" hidden>
+  <div class="segment">
+    <label><input type="radio" name="section" value="shift" checked><span>参加予定</span></label>
+    <label><input type="radio" name="section" value="members"><span>部員・戦績</span></label>
+    <label><input type="radio" name="section" value="log"><span>対戦ログ</span></label>
+  </div>
+
+  <div class="list" data-section="shift">
+    <p class="sub"><span id="semester-name"></span> の参加予定</p>
+    <button type="button" class="btn primary big" data-act="edit-schedule">自分の参加スケジュールを編集する</button>
+    <div class="segment">
+      <label><input type="radio" name="shift-day" value="月" checked><span>月</span></label>
+      <label><input type="radio" name="shift-day" value="火"><span>火</span></label>
+      <label><input type="radio" name="shift-day" value="水"><span>水</span></label>
+      <label><input type="radio" name="shift-day" value="木"><span>木</span></label>
+      <label><input type="radio" name="shift-day" value="金"><span>金</span></label>
+      <label><input type="radio" name="shift-day" value="土"><span>土</span></label>
+    </div>
+    <div class="card slot" data-slot-name="1限">
+      <div class="slot-name">1限<small><span data-slot="count">0</span>人</small></div>
+      <div class="row" data-slot="people"></div>
+    </div>
+    <div class="card slot" data-slot-name="2限">
+      <div class="slot-name">2限<small><span data-slot="count">0</span>人</small></div>
+      <div class="row" data-slot="people"></div>
+    </div>
+    <div class="card slot" data-slot-name="昼休み">
+      <div class="slot-name">昼休み<small><span data-slot="count">0</span>人</small></div>
+      <div class="row" data-slot="people"></div>
+    </div>
+    <div class="card slot" data-slot-name="3限">
+      <div class="slot-name">3限<small><span data-slot="count">0</span>人</small></div>
+      <div class="row" data-slot="people"></div>
+    </div>
+    <div class="card slot" data-slot-name="4限">
+      <div class="slot-name">4限<small><span data-slot="count">0</span>人</small></div>
+      <div class="row" data-slot="people"></div>
+    </div>
+    <div class="card slot" data-slot-name="5限">
+      <div class="slot-name">5限<small><span data-slot="count">0</span>人</small></div>
+      <div class="row" data-slot="people"></div>
+    </div>
+    <div class="card slot" data-slot-name="6限">
+      <div class="slot-name">6限<small><span data-slot="count">0</span>人</small></div>
+      <div class="row" data-slot="people"></div>
+    </div>
+  </div>
+
+  <div class="list" data-section="members" hidden>
+    <div class="segment">
+      <label><input type="radio" name="filter" value="all" checked><span>全員</span></label>
+      <label><input type="radio" name="filter" value="A"><span>A</span></label>
+      <label><input type="radio" name="filter" value="B"><span>B</span></label>
+      <label><input type="radio" name="filter" value="C"><span>C</span></label>
+      <label><input type="radio" name="filter" value="D"><span>D</span></label>
+      <label><input type="radio" name="filter" value="E"><span>E</span></label>
+    </div>
+    <div class="list" id="member-list"></div>
+    <p class="empty" id="no-members">該当する部員はいません。</p>
+  </div>
+
+  <div class="list" data-section="log" hidden>
+    <div class="list" id="log-list"></div>
+    <p class="empty" id="no-matches">まだ対戦記録がありません。</p>
+  </div>
+</section>
+
+<template id="tpl-who">
+  <span class="who"><span data-slot="name"></span><small data-slot="rank"></small></span>
+</template>
+
+<template id="tpl-member">
+  <button type="button" class="card member" data-act="member">
+    <span class="row between"><strong data-slot="name"></strong><span class="rank" data-slot="rank"></span></span>
+    <span class="row between sub"><span data-slot="grade"></span><span data-slot="record"></span></span>
+  </button>
+</template>
+
+<template id="tpl-match">
+  <article class="card">
+    <p class="sub" data-slot="date"></p>
+    <p><strong>○ <span data-slot="winner"></span></strong><small>（<span data-slot="winner-rank"></span>）</small>　対　<span data-slot="loser"></span><small>（<span data-slot="loser-rank"></span>）</small></p>
+    <div class="row between"><span class="tag" data-slot="diff"></span>
+      <button type="button" class="btn ghost small" data-act="delete-match">取消</button></div>
+  </article>
+</template>
+
+<!-- 部員の詳細 -->
+<dialog id="dialog-member">
+  <div class="sheet">
+    <div class="row between"><h3 data-slot="name"></h3><button type="button" class="btn ghost small" data-act="close">閉じる</button></div>
+    <div class="row"><span class="rank" data-slot="rank"></span><span class="sub" data-slot="grade"></span></div>
+    <p class="label">通算成績</p>
+    <p class="stat"><span data-slot="total"></span><small data-slot="rate"></small></p>
+    <div class="group" id="vs-me">
+      <p class="label">あなたとの対戦成績</p>
+      <p class="stat"><span data-slot="versus"></span><small data-slot="last-date"></small></p>
+      <div class="row"><span class="tag" data-slot="last"></span><span class="tag tag-warn" data-slot="recent" hidden>⚠️ 直近対戦済</span></div>
+    </div>
+  </div>
+</dialog>
+
+<!-- 参加スケジュールの編集 -->
+<dialog id="dialog-schedule">
+  <form class="sheet" data-submit="save-schedule">
+    <div class="row between"><h3>参加スケジュール</h3><button type="button" class="btn ghost small" data-act="close">閉じる</button></div>
+    <p class="sub" data-slot="semester"></p>
+    <table class="matrix">
+      <thead><tr><th></th><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th>土</th></tr></thead>
+      <tbody>
+          <tr><th>1限</th>
+            <td><label><input type="checkbox" value="月_1限" aria-label="月曜1限"><span></span></label></td>
+            <td><label><input type="checkbox" value="火_1限" aria-label="火曜1限"><span></span></label></td>
+            <td><label><input type="checkbox" value="水_1限" aria-label="水曜1限"><span></span></label></td>
+            <td><label><input type="checkbox" value="木_1限" aria-label="木曜1限"><span></span></label></td>
+            <td><label><input type="checkbox" value="金_1限" aria-label="金曜1限"><span></span></label></td>
+            <td><label><input type="checkbox" value="土_1限" aria-label="土曜1限"><span></span></label></td></tr>
+          <tr><th>2限</th>
+            <td><label><input type="checkbox" value="月_2限" aria-label="月曜2限"><span></span></label></td>
+            <td><label><input type="checkbox" value="火_2限" aria-label="火曜2限"><span></span></label></td>
+            <td><label><input type="checkbox" value="水_2限" aria-label="水曜2限"><span></span></label></td>
+            <td><label><input type="checkbox" value="木_2限" aria-label="木曜2限"><span></span></label></td>
+            <td><label><input type="checkbox" value="金_2限" aria-label="金曜2限"><span></span></label></td>
+            <td><label><input type="checkbox" value="土_2限" aria-label="土曜2限"><span></span></label></td></tr>
+          <tr><th>昼休み</th>
+            <td><label><input type="checkbox" value="月_昼休み" aria-label="月曜昼休み"><span></span></label></td>
+            <td><label><input type="checkbox" value="火_昼休み" aria-label="火曜昼休み"><span></span></label></td>
+            <td><label><input type="checkbox" value="水_昼休み" aria-label="水曜昼休み"><span></span></label></td>
+            <td><label><input type="checkbox" value="木_昼休み" aria-label="木曜昼休み"><span></span></label></td>
+            <td><label><input type="checkbox" value="金_昼休み" aria-label="金曜昼休み"><span></span></label></td>
+            <td><label><input type="checkbox" value="土_昼休み" aria-label="土曜昼休み"><span></span></label></td></tr>
+          <tr><th>3限</th>
+            <td><label><input type="checkbox" value="月_3限" aria-label="月曜3限"><span></span></label></td>
+            <td><label><input type="checkbox" value="火_3限" aria-label="火曜3限"><span></span></label></td>
+            <td><label><input type="checkbox" value="水_3限" aria-label="水曜3限"><span></span></label></td>
+            <td><label><input type="checkbox" value="木_3限" aria-label="木曜3限"><span></span></label></td>
+            <td><label><input type="checkbox" value="金_3限" aria-label="金曜3限"><span></span></label></td>
+            <td><label><input type="checkbox" value="土_3限" aria-label="土曜3限"><span></span></label></td></tr>
+          <tr><th>4限</th>
+            <td><label><input type="checkbox" value="月_4限" aria-label="月曜4限"><span></span></label></td>
+            <td><label><input type="checkbox" value="火_4限" aria-label="火曜4限"><span></span></label></td>
+            <td><label><input type="checkbox" value="水_4限" aria-label="水曜4限"><span></span></label></td>
+            <td><label><input type="checkbox" value="木_4限" aria-label="木曜4限"><span></span></label></td>
+            <td><label><input type="checkbox" value="金_4限" aria-label="金曜4限"><span></span></label></td>
+            <td><label><input type="checkbox" value="土_4限" aria-label="土曜4限"><span></span></label></td></tr>
+          <tr><th>5限</th>
+            <td><label><input type="checkbox" value="月_5限" aria-label="月曜5限"><span></span></label></td>
+            <td><label><input type="checkbox" value="火_5限" aria-label="火曜5限"><span></span></label></td>
+            <td><label><input type="checkbox" value="水_5限" aria-label="水曜5限"><span></span></label></td>
+            <td><label><input type="checkbox" value="木_5限" aria-label="木曜5限"><span></span></label></td>
+            <td><label><input type="checkbox" value="金_5限" aria-label="金曜5限"><span></span></label></td>
+            <td><label><input type="checkbox" value="土_5限" aria-label="土曜5限"><span></span></label></td></tr>
+          <tr><th>6限</th>
+            <td><label><input type="checkbox" value="月_6限" aria-label="月曜6限"><span></span></label></td>
+            <td><label><input type="checkbox" value="火_6限" aria-label="火曜6限"><span></span></label></td>
+            <td><label><input type="checkbox" value="水_6限" aria-label="水曜6限"><span></span></label></td>
+            <td><label><input type="checkbox" value="木_6限" aria-label="木曜6限"><span></span></label></td>
+            <td><label><input type="checkbox" value="金_6限" aria-label="金曜6限"><span></span></label></td>
+            <td><label><input type="checkbox" value="土_6限" aria-label="土曜6限"><span></span></label></td></tr>
+      </tbody>
+    </table>
+    <button class="btn primary big">保存する</button>
+  </form>
+</dialog>

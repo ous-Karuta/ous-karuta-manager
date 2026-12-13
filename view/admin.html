@@ -1,0 +1,57 @@
+<!-- 管理者メニュー（設定画面とログイン画面の下に表示する） -->
+<section id="admin" hidden>
+  <form class="card form" data-submit="unlock" id="admin-lock">
+    <h3>管理者メニュー</h3>
+    <label for="admin-pass">管理者パスワード</label>
+    <input type="password" id="admin-pass" autocomplete="off">
+    <button class="btn">ロック解除</button>
+  </form>
+
+  <div class="list" id="admin-body" hidden>
+    <form class="card form" data-submit="add-member">
+      <h3>新規部員の登録</h3>
+      <label for="new-name">名前</label>
+      <input id="new-name" maxlength="30">
+      <div class="pair">
+        <label>学年<select id="new-grade"><option>1年</option><option>2年</option><option>3年</option><option>4年</option><option>院生</option><option>その他</option></select></label>
+        <label>級<select id="new-rank"><option value="A">A級</option><option value="B">B級</option><option value="C">C級</option><option value="D">D級</option><option value="E" selected>E級</option></select></label>
+      </div>
+      <label for="new-pin">初期PIN</label>
+      <input id="new-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4桁の数字">
+      <button class="btn primary">登録する</button>
+    </form>
+
+    <div class="card form">
+      <h3>PINリセット・在籍状況</h3>
+      <p class="sub" id="admin-empty">まだ部員がいません。</p>
+      <div class="list" id="admin-members"></div>
+    </div>
+
+    <form class="card form" data-submit="save-settings">
+      <h3>学期・警告日数</h3>
+      <p class="sub">現在：<span id="current-semester"></span></p>
+      <div class="pair">
+        <label>年度<input id="sem-year" data-sync type="number" min="2020" max="2100"></label>
+        <label>学期<select id="sem-term" data-sync><option value="spring">前期 (spring)</option><option value="fall">後期 (fall)</option></select></label>
+      </div>
+      <label for="recent-days">「直近対戦済」とする日数</label>
+      <input id="recent-days" data-sync type="number" min="0" max="365">
+      <button class="btn">保存する</button>
+    </form>
+
+    <div class="card form">
+      <h3>学年の一括繰り上げ</h3>
+      <p class="sub">在籍中の1〜3年生を1学年上げます。4年・院生・その他は変わりません。年度の切り替え時に1回だけ実行してください。</p>
+      <button type="button" class="btn danger" data-act="promote">学年を一括繰り上げる</button>
+    </div>
+  </div>
+</section>
+
+<!-- 部員の管理 1人分 -->
+<template id="tpl-admin-member">
+  <div class="admin-row">
+    <span><strong data-slot="name"></strong><small data-slot="info"></small></span>
+    <button type="button" class="btn ghost small" data-act="reset-pin">PIN再設定</button>
+    <button type="button" class="btn ghost small" data-act="toggle-active" data-slot="toggle"></button>
+  </div>
+</template>

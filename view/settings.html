@@ -1,0 +1,17 @@
+<!-- 個人設定画面（管理者メニューは admin.html） -->
+<section data-screen="settings" hidden>
+  <form class="card form" data-submit="change-pin">
+    <h3>PINの変更</h3>
+    <label for="pin-old">現在のPIN</label>
+    <input id="pin-old" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4桁の数字">
+    <label for="pin-new">新しいPIN</label>
+    <input id="pin-new" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4桁の数字">
+    <label for="pin-new2">新しいPIN（確認）</label>
+    <input id="pin-new2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4桁の数字">
+    <button class="btn">PINを変更する</button>
+  </form>
+  <div class="card form">
+    <p>ログイン中：<strong id="login-name"></strong></p>
+    <button type="button" class="btn ghost" data-act="logout">ログアウト（別の部員に切り替え）</button>
+  </div>
+</section>

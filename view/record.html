@@ -1,0 +1,54 @@
+<!-- 結果記録画面 -->
+<section data-screen="record" hidden>
+  <div class="list" id="quick-list"></div>
+  <form class="card form" data-submit="save-match">
+    <label for="match-date">対戦日</label>
+    <input type="date" id="match-date" data-change="match-date">
+    <label for="opponent">対戦相手</label>
+    <select id="opponent" data-change="opponent"></select>
+    <div class="row" id="opponent-history"><span class="tag" data-slot="last"></span><span class="tag tag-warn" data-slot="recent" hidden>⚠️ 直近対戦済</span></div>
+    <p class="label">勝敗</p>
+    <div class="pair">
+      <label class="result win"><input type="radio" name="result" value="win"><span>自分の勝ち</span></label>
+      <label class="result lose"><input type="radio" name="result" value="lose"><span>自分の負け</span></label>
+    </div>
+    <label for="diff">枚数差（任意）</label>
+    <select id="diff">
+      <option value="">指定なし</option>
+      <option value="0">運命戦(0枚)</option>
+      <option value="1">1枚差</option>
+      <option value="2">2枚差</option>
+      <option value="3">3枚差</option>
+      <option value="4">4枚差</option>
+      <option value="5">5枚差</option>
+      <option value="6">6枚差</option>
+      <option value="7">7枚差</option>
+      <option value="8">8枚差</option>
+      <option value="9">9枚差</option>
+      <option value="10">10枚差</option>
+      <option value="11">11枚差</option>
+      <option value="12">12枚差</option>
+      <option value="13">13枚差</option>
+      <option value="14">14枚差</option>
+      <option value="15">15枚差</option>
+      <option value="16">16枚差</option>
+      <option value="17">17枚差</option>
+      <option value="18">18枚差</option>
+      <option value="19">19枚差</option>
+      <option value="20">20枚差</option>
+      <option value="21">21枚差</option>
+      <option value="22">22枚差</option>
+      <option value="23">23枚差</option>
+      <option value="24">24枚差</option>
+      <option value="25">25枚差</option>
+    </select>
+    <button class="btn primary big">結果を保存</button>
+  </form>
+</section>
+
+<!-- クイック入力ボタン 1件分 -->
+<template id="tpl-quick">
+  <button type="button" class="btn quick" data-act="quick">
+    <span>⚡ <span data-slot="opponent"></span>さんとの結果を入力</span><small data-slot="when"></small>
+  </button>
+</template>

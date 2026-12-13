@@ -1,0 +1,15 @@
+<!-- ログイン画面 -->
+<section data-screen="login" hidden>
+  <form class="card form" data-submit="login">
+    <h3>ログイン</h3>
+    <p class="sub" id="login-empty" hidden>部員がまだ登録されていません。下の管理者メニューから登録してください。</p>
+    <div class="form" id="login-fields">
+      <label for="login-member">自分の名前</label>
+      <select id="login-member"></select>
+      <label for="login-pin">PIN</label>
+      <input id="login-pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4桁の数字">
+      <button class="btn primary big">ログイン</button>
+    </div>
+  </form>
+  <button type="button" class="btn ghost" data-act="toggle-admin" id="toggle-admin">管理者メニューを開く</button>
+</section>
