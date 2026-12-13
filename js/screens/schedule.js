@@ -31,8 +31,12 @@ function schedulelist(){
   console.log(bySlot);
   return bySlot;
 };
-
-function RenderShift(bySlot){
+function countBySlot(bySlot) {
+  return Object.fromEntries(
+    Object.entries(bySlot).map(([key, list]) => [key, list.length])
+  );
+}
+function RenderShift(bySlot=bySlot){
   const bySlot=bySlot;
   for (const [key, count] of Object.entries(countBySlot(bySlot))) {
     const el = document.querySelector(`[data-slot="count-${key}"]`);
