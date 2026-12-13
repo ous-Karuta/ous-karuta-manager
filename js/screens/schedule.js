@@ -1,49 +1,41 @@
 import { $, clone, fill, list, run, toast } from "../ui.js";
 import * as db from "../db.js";
 import { state, me, member, nameOf, semester, historyWith } from "../state.js";
-import { DAYS, participates, totalRecord, semesterLabel, sortMatches, toDateStr, weekdayOf } from "../logic.js";
+import { SLOTS, DAYS, participates, totalRecord, semesterLabel, sortMatches } from "../logic.js";
 import { fillRank, fillHistory } from "./common.js";
 
 const byRank = (a, b) => a.rank.localeCompare(b.rank) || a.name.localeCompare(b.name, "ja");
 const checked = (name) => $(`input[name="${name}"]:checked`).value;
 
-// 最初に開いたときは今日の曜日を選ぶ
-let daySelected = false;
-function selectToday() {
-  if (daySelected) return;
-  daySelected = true;
-  const today = weekdayOf(toDateStr());
-  if (DAYS.includes(today)) $(`input[name="shift-day"][value="${today}"]`).checked = true;
-};
-function schedulelist(){
+const DAY_KEYS = { mon: "月", tue: "火", wed: "水", thu: "木", fri: "金", sat: "土" };
+
+/** { mon0: [{name, rank}, …], … } を作る */
+function scheduleList() {
   const term = semester();
   const members = state.members.filter((m) => m.active);
-  const dayNames = { mon: "月", tue: "火", wed: "水", thu: "木", fri: "金", sat: "土" };
-
-  for (const key of Object.keys(bySlot)) {
-    const day = dayNames[key.slice(0, 3)];      
-    const slot = SLOTS[Number(key.slice(3))];   
-    bySlot[key] = members
-      .filter((m) => participates(m, term, day, slot))
-      .map((m) => ({name : m.name,
-                    rank : m.rank}));
-  };
-  console.log(bySlot);
+  const bySlot = {};
+  for (const [dayKey, day] of Object.entries(DAY_KEYS)) {
+    SLOTS.forEach((slot, i) => {
+      bySlot[`${dayKey}${i}`] = members
+        .filter((m) => participates(m, term, day, slot))
+        .map((m) => ({ name: m.name, rank: m.rank }));
+    });
+  }
   return bySlot;
-};
+}
+
 function countBySlot(bySlot) {
   return Object.fromEntries(
-    Object.entries(bySlot).map(([key, list]) => [key, list.length])
+    Object.entries(bySlot).map(([key, people]) => [key, people.length])
   );
-};
-function RenderShift(bySlot=bySlot){
-  const bySlot=bySlot;
+}
+
+function renderShift(bySlot) {
   for (const [key, count] of Object.entries(countBySlot(bySlot))) {
     const el = document.querySelector(`[data-slot="count-${key}"]`);
     if (el) el.textContent = count;
-  };
-
-};
+  }
+}
 
 function renderMembers() {
   const filter = checked("filter");
@@ -79,11 +71,9 @@ function renderLog() {
 }
 
 export function render() {
-  selectToday();
   const section = checked("section");
   for (const el of document.querySelectorAll("[data-section]")) el.hidden = el.dataset.section !== section;
-  bySlot =schedulelist();
-  RenderShift(bySlot);
+  renderShift(scheduleList());
   renderMembers();
   renderLog();
 }
