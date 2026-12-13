@@ -4,6 +4,7 @@ export const state = {
   settings: undefined,           // undefined=読込中 / null=未作成
   members: undefined, requests: undefined, matches: undefined,
   meId: null, adminUnlocked: false, tab: "home",
+  meId: null, adminUnlocked: false,
 };
 
 export const me = () => state.members?.find((m) => m.id === state.meId);

@@ -12,14 +12,19 @@
 </head>
 <body>
   <header>かるた対戦ノート</header>
-  <main id="view"><p class="empty">読み込み中…</p></main>
+  <!-- 各画面の中身は view/ の HTML を読み込んでここに並べる -->
+  <main id="view">
+    <p class="empty" data-screen="loading">読み込み中…</p>
+    <p class="empty" data-screen="load-error" hidden>データを読み込めませんでした。Firestore のルールと通信状況を確認してください。</p>
+    <p class="empty" data-screen="https-error" hidden>https で開いてください（暗号化機能が使えません）。</p>
+    <p class="card" data-screen="config-error" hidden>Firebase の設定が必要です。js/config.js を書き換えてください（README.md 参照）。</p>
+  </main>
   <nav id="nav" hidden>
-    <button data-tab="home"><span aria-hidden="true">🏠</span>ホーム</button>
-    <button data-tab="record"><span aria-hidden="true">✏️</span>結果記録</button>
-    <button data-tab="schedule"><span aria-hidden="true">🗓️</span>予定・部員</button>
-    <button data-tab="settings"><span aria-hidden="true">⚙️</span>設定</button>
+    <button type="button" data-tab="home"><span aria-hidden="true">🏠</span>ホーム</button>
+    <button type="button" data-tab="record"><span aria-hidden="true">✏️</span>結果記録</button>
+    <button type="button" data-tab="schedule"><span aria-hidden="true">🗓️</span>予定・部員</button>
+    <button type="button" data-tab="settings"><span aria-hidden="true">⚙️</span>設定</button>
   </nav>
-  <dialog id="modal"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./js/app.js"></script>
 </body>

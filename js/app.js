@@ -1,68 +1,46 @@
-// 起動・認証・画面切り替え
-import { html, options, run, toast, sha256, isPin, pinInput, closeModal } from "./ui.js";
+// 起動・認証・イベントの受け付け（画面の切り替えは view/transition.js）
+import { $, run, toast, sha256, isPin } from "./ui.js";
 import * as db from "./db.js";
-import { state, me, saveAuth, clearAuth, loadAuth } from "./state.js";
+import { state, saveAuth, clearAuth, loadAuth } from "./state.js";
 import { defaultSemester } from "./logic.js";
-import { homeView, homeActions, homeChanges } from "./views/home.js";
-import { recordView, recordActions, recordChanges, prefill, resetRecordForm, logActions } from "./views/record.js";
-import { scheduleView, scheduleActions } from "./views/schedule.js";
-import { settingsView, adminPanel, adminActions, pinActions } from "./views/admin.js";
+import { nav, loadViews, showScreen, switchTab, resetViews } from "../view/transition.js";
+import * as home from "./screens/home.js";
+import * as record from "./screens/record.js";
+import * as schedule from "./screens/schedule.js";
+import * as settings from "./screens/settings.js";
+import * as admin from "./screens/admin.js";
 
-const view = document.getElementById("view");
-const nav = document.getElementById("nav");
-const views = { home: homeView, record: recordView, schedule: scheduleView, settings: settingsView };
-let fromServer = {};
-let screen = "";
-let loginAdmin = false;
+let membersFromServer = false;
 
-const actions = {
-  ...homeActions, ...recordActions(draw), ...logActions, ...scheduleActions(draw),
-  ...adminActions(draw), ...pinActions,
-  record(button) { prefill(button.dataset.id); switchTab("record"); },
-  logout() { logout(); },
-  "toggle-admin"() { loginAdmin = !loginAdmin; draw(); },
-  setup(button) {
-    run(button, async () => {
-      const pass = document.getElementById("setup-pass").value;
-      if (pass.length < 8) throw new Error("管理者パスワードは8文字以上にしてください");
-      if (pass !== document.getElementById("setup-pass2").value) throw new Error("確認用のパスワードが一致しません");
-      await db.createSettings({ currentSemester: defaultSemester(), adminPinHash: await sha256(pass), recentMatchDays: 7 });
-      state.adminUnlocked = true;
-      loginAdmin = true;
-      toast("初期設定が完了しました。続けて部員を登録してください");
-      draw();
-    });
-  },
-  login(button) {
-    run(button, async () => {
-      const m = state.members.find((x) => x.id === document.getElementById("login-member").value);
-      const pin = document.getElementById("login-pin").value;
-      if (!m) throw new Error("名前を選んでください");
-      if (!isPin(pin) || (await sha256(pin)) !== m.pinHash) throw new Error("PINが違います");
-      saveAuth(m.id, m.pinHash);
-      state.meId = m.id;
-      switchTab("home");
-    });
-  },
-};
-const changes = { ...homeChanges, ...recordChanges(draw) };
+/** 表示中の画面に最新のデータを反映する */
+function refresh() {
+  const name = showScreen();
+  if (name === "login") renderLogin();
+  if (name === "home") home.render();
+  if (name === "record") record.render();
+  if (name === "schedule") schedule.render();
+  if (name === "settings") settings.render();
+  if (name === "settings" || (name === "login" && nav.loginAdmin)) admin.render();
+}
+
+function renderLogin() {
+  const actives = state.members.filter((m) => m.active).sort((a, b) => a.name.localeCompare(b.name, "ja"));
+  const select = $("#login-member");
+  const selected = select.value;
+  select.replaceChildren(new Option("選んでください", ""), ...actives.map((m) => new Option(m.name, m.id)));
+  select.value = selected;
+  if (select.selectedIndex < 0) select.value = "";
+  $("#login-empty").hidden = actives.length > 0;
+  $("#login-fields").hidden = !actives.length;
+  $("#toggle-admin").textContent = nav.loginAdmin ? "管理者メニューを閉じる" : "管理者メニューを開く";
+}
 
 function logout() {
   clearAuth();
   state.meId = null;
   state.adminUnlocked = false;
-  loginAdmin = false;
-  resetRecordForm();
-  closeModal();
-  draw();
-}
-
-function switchTab(tab) {
-  state.tab = tab;
-  if (tab !== "settings") state.adminUnlocked = false; // タブを離れたら再ロック
-  screen = "";
-  draw();
-  window.scrollTo(0, 0);
+  resetViews();
+  refresh();
 }
 
 /** 保存済みの認証情報で自動ログイン。PINリセットや引退があればログアウト */
@@ -70,100 +48,87 @@ function checkAuth() {
   const auth = loadAuth();
   const m = auth && state.members.find((x) => x.id === auth.memberId);
   if (m?.active && m.pinHash === auth.pinHash) state.meId = m.id;
-  else if (state.meId && fromServer.members) { logout(); toast("もう一度ログインしてください", true); }
+  else if (state.meId && membersFromServer) { logout(); toast("もう一度ログインしてください", true); }
 }
 
-function currentScreen() {
-  const { settings, members, requests, matches } = state;
-  if (settings === undefined || !members) return "loading";
-  // キャッシュだけの「設定なし」は信用せず、サーバーの応答を待つ
-  if (settings === null) return fromServer.settings ? "setup" : "loading";
-  if (!state.meId) return "login";
-  return requests && matches && me() ? state.tab : "loading";
-}
+// data-act="..."（ボタン）と data-submit="..."（フォーム）の処理
+const actions = {
+  ...home.actions, ...record.actions, ...schedule.actions, ...settings.actions, ...admin.actions(refresh),
+  close(button) { button.closest("dialog").close(); },
+  record(button) { switchTab("record"); record.prefill(button.dataset.id); },
+  logout,
+  "toggle-admin"() { nav.loginAdmin = !nav.loginAdmin; refresh(); },
+  setup(button) {
+    run(button, async () => {
+      const pass = $("#setup-pass").value;
+      if (pass.length < 8) throw new Error("管理者パスワードは8文字以上にしてください");
+      if (pass !== $("#setup-pass2").value) throw new Error("確認用のパスワードが一致しません");
+      await db.createSettings({ currentSemester: defaultSemester(), adminPinHash: await sha256(pass), recentMatchDays: 7 });
+      state.adminUnlocked = true;
+      nav.loginAdmin = true;
+      toast("初期設定が完了しました。続けて部員を登録してください");
+      refresh();
+    });
+  },
+  login(button) {
+    run(button, async () => {
+      const m = state.members.find((x) => x.id === $("#login-member").value);
+      const pin = $("#login-pin").value;
+      if (!m) throw new Error("名前を選んでください");
+      if (!isPin(pin) || (await sha256(pin)) !== m.pinHash) throw new Error("PINが違います");
+      saveAuth(m.id, m.pinHash);
+      state.meId = m.id;
+      state.adminUnlocked = false;
+      $("#login-pin").value = "";
+      switchTab("home");
+    });
+  },
+};
+// data-change="..." と、ラジオボタンで切り替える欄の処理
+const changes = { ...home.changes, ...record.changes, ...schedule.changes };
 
-function content(name) {
-  if (name === "loading") return html`<p class="empty">読み込み中…${navigator.onLine ? "" : "（オフライン）"}</p>`;
-  if (name === "setup") {
-    return html`<section class="card form"><h3>はじめての設定</h3>
-      <p class="sub">管理者用の共通パスワードを決めてください。部員の登録などに使います。忘れると Firebase コンソールでの作業が必要になります。</p>
-      <label for="setup-pass">管理者パスワード（8文字以上）</label><input type="password" id="setup-pass" data-keep>
-      <label for="setup-pass2">確認</label><input type="password" id="setup-pass2" data-keep>
-      <button class="btn primary big" data-act="setup">設定する</button></section>`;
-  }
-  if (name === "login") {
-    const list = state.members.filter((m) => m.active).sort((a, b) => a.name.localeCompare(b.name, "ja"));
-    return html`<section class="card form"><h3>ログイン</h3>
-      ${list.length ? html`<label for="login-member">自分の名前</label>
-        <select id="login-member" data-keep><option value="">選んでください</option>
-          ${options(list.map((m) => m.id), "", (id) => list.find((m) => m.id === id).name)}</select>
-        <label for="login-pin">PIN</label>${pinInput("login-pin")}
-        <button class="btn primary big" data-act="login">ログイン</button>`
-        : html`<p class="sub">部員がまだ登録されていません。下の管理者メニューから登録してください。</p>`}
-      </section>
-      <button class="btn ghost" data-act="toggle-admin">${loginAdmin ? "管理者メニューを閉じる" : "管理者メニューを開く"}</button>
-      ${loginAdmin ? adminPanel() : ""}`;
-  }
-  return views[name]();
-}
-
-/** 再描画。入力途中の値（data-keep と PIN 欄）は引き継ぐ */
-function draw() {
-  const name = currentScreen();
-  const kept = name === screen
-    ? [...view.querySelectorAll("[data-keep], input[inputmode=numeric]")].map((el) => [el.id, el.value]) : [];
-  const focused = document.activeElement?.id;
-  view.innerHTML = String(content(name));
-  for (const [id, value] of kept) {
-    const el = document.getElementById(id);
-    if (el) el.value = value;
-  }
-  if (focused && name === screen) document.getElementById(focused)?.focus({ preventScroll: true });
-  screen = name;
-  nav.hidden = !(name in views);
-  for (const b of nav.querySelectorAll("button")) b.setAttribute("aria-current", b.dataset.tab === state.tab ? "page" : "false");
-}
-
-view.addEventListener("click", (e) => {
+document.addEventListener("click", (e) => {
   const el = e.target.closest("[data-act]");
   if (el) actions[el.dataset.act]?.(el);
 });
-view.addEventListener("change", (e) => {
-  const name = e.target.dataset.change;
+document.addEventListener("submit", (e) => {
+  const name = e.target.dataset.submit;
+  if (!name) return;
+  e.preventDefault();
+  actions[name]?.(e.submitter);
+});
+document.addEventListener("change", (e) => {
+  const name = e.target.closest("[data-change]")?.dataset.change
+    ?? (e.target.closest('[data-screen="schedule"]') ? "schedule" : null);
   if (name) changes[name]?.(e.target);
 });
-view.addEventListener("keydown", (e) => {
-  if (e.key !== "Enter" || e.isComposing) return;
-  const id = e.target.id;
-  const act = { "login-pin": "login", "admin-pass": "unlock", "setup-pass2": "setup" }[id];
-  if (act) view.querySelector(`[data-act=${act}]`)?.click();
-});
-nav.addEventListener("click", (e) => {
-  const tab = e.target.closest("[data-tab]")?.dataset.tab;
-  if (tab) switchTab(tab);
+document.addEventListener("input", (e) => {
+  if (e.target.matches("[data-sync]")) e.target.dataset.dirty = "1";
 });
 
-function start() {
-  if (!db.isConfigured) {
-    view.innerHTML = `<section class="card"><h3>Firebase の設定が必要です</h3><p><code>js/config.js</code> を自分のプロジェクトの値に書き換えてください。手順は README.md にあります。</p></section>`;
-    return;
-  }
-  if (!window.crypto?.subtle) {
-    view.innerHTML = `<p class="empty">https で開いてください（暗号化機能が使えません）。</p>`;
-    return;
+async function start() {
+  if (!db.isConfigured) { nav.failed = "config-error"; return showScreen(); }
+  if (!window.crypto?.subtle) { nav.failed = "https-error"; return showScreen(); }
+  try {
+    await loadViews(refresh);
+  } catch (error) {
+    console.error(error);
+    nav.failed = "load-error";
+    return showScreen();
   }
   db.initDb();
-  draw();
+  refresh();
   db.subscribe((key, value, fromCache) => {
     state[key] = value;
-    if (!fromCache) fromServer[key] = true;
+    if (!fromCache && key === "settings") nav.fromServer = true;
+    if (!fromCache && key === "members") membersFromServer = true;
     // 照合は部員データが届いたときだけ（他のデータの通知で、更新前の PIN と比べないように）
     if (key === "members") checkAuth();
-    draw();
+    refresh();
   }, (error) => {
     console.error(error);
-    view.innerHTML = `<p class="empty">データを読み込めませんでした。Firestore のルールと通信状況を確認してください。</p>`;
-    nav.hidden = true;
+    nav.failed = "load-error";
+    showScreen();
   });
 }
 start();
