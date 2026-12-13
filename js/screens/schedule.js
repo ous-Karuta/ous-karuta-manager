@@ -14,7 +14,7 @@ function selectToday() {
   daySelected = true;
   const today = weekdayOf(toDateStr());
   if (DAYS.includes(today)) $(`input[name="shift-day"][value="${today}"]`).checked = true;
-}
+};
 function schedulelist(){
   const term = semester();
   const members = state.members.filter((m) => m.active);
@@ -35,13 +35,13 @@ function countBySlot(bySlot) {
   return Object.fromEntries(
     Object.entries(bySlot).map(([key, list]) => [key, list.length])
   );
-}
+};
 function RenderShift(bySlot=bySlot){
   const bySlot=bySlot;
   for (const [key, count] of Object.entries(countBySlot(bySlot))) {
     const el = document.querySelector(`[data-slot="count-${key}"]`);
     if (el) el.textContent = count;
-  }
+  };
 
 };
 
