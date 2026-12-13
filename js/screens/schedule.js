@@ -15,22 +15,31 @@ function selectToday() {
   const today = weekdayOf(toDateStr());
   if (DAYS.includes(today)) $(`input[name="shift-day"][value="${today}"]`).checked = true;
 }
+function schedulelist(){
+  const term = semester();
+  const members = state.members.filter((m) => m.active);
+  const dayNames = { mon: "月", tue: "火", wed: "水", thu: "木", fri: "金", sat: "土" };
 
-function renderShift() {
-  const day = checked("shift-day");
-  $("#semester-name").textContent = semesterLabel(semester());
-  const actives = state.members.filter((m) => m.active).sort(byRank);
-  for (const card of document.querySelectorAll("[data-slot-name]")) {
-    const joined = actives.filter((m) => participates(m, semester(), day, card.dataset.slotName));
-    fill(card, { count: joined.length });
-    $('[data-slot="people"]', card).replaceChildren(...(joined.length ? joined.map((m) => {
-      const who = clone("tpl-who");
-      fill(who, { name: m.name, rank: m.rank });
-      who.classList.toggle("self", m.id === state.meId);
-      return who;
-    }) : ["—"]));
+  for (const key of Object.keys(bySlot)) {
+    const day = dayNames[key.slice(0, 3)];      
+    const slot = SLOTS[Number(key.slice(3))];   
+    bySlot[key] = members
+      .filter((m) => participates(m, term, day, slot))
+      .map((m) => ({name : m.name,
+                    rank : m.rank}));
+  };
+  console.log(bySlot);
+  return bySlot;
+};
+
+function RenderShift(bySlot){
+  const bySlot=bySlot;
+  for (const [key, count] of Object.entries(countBySlot(bySlot))) {
+    const el = document.querySelector(`[data-slot="count-${key}"]`);
+    if (el) el.textContent = count;
   }
-}
+
+};
 
 function renderMembers() {
   const filter = checked("filter");
@@ -69,7 +78,8 @@ export function render() {
   selectToday();
   const section = checked("section");
   for (const el of document.querySelectorAll("[data-section]")) el.hidden = el.dataset.section !== section;
-  renderShift();
+  bySlot =schedulelist();
+  renderShift(bySlot);
   renderMembers();
   renderLog();
 }

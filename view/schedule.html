@@ -6,9 +6,93 @@
     <label><input type="radio" name="section" value="log"><span>対戦ログ</span></label>
   </div>
 
-  <div class="list" data-section="shift">
-    <p class="sub"><span id="semester-name"></span> の参加予定</p>
+  <div data-section="shift" hidden>
+    <div class="table-grid">
+      <h4><span id="semester-name"></span> の参加予定</h4>
+      <table class="schedule-table">
+        <thead>
+          <tr>
+            <th class="corner-header"></th>
+            <th class="day-header">月</th>
+            <th class="day-header">火</th>
+            <th class="day-header">水</th>
+            <th class="day-header">木</th>
+            <th class="day-header">金</th>
+            <th class="day-header">土</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th class="period-header">1限</th>
+            <td><button type="button" class="data-detail"><span data-slot="count-mon0"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-tue0"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-wed0"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-thu0"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-fri0"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-sat0"></span>人</button></td>
+          </tr>
+          <tr>
+            <th class="period-header">2限</th>
+            <td><button type="button" class="data-detail"><span data-slot="count-mon1"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-tue1"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-wed1"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-thu1"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-fri1"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-sat1"></span>人</button></td>
+          </tr>
+          <tr>
+            <th class="period-header">昼休み</th>
+            <td><button type="button" class="data-detail"><span data-slot="count-mon2"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-tue2"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-wed2"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-thu2"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-fri2"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-sat2"></span>人</button></td>
+          </tr>
+          <tr>
+            <th class="period-header">3限</th>
+            <td><button type="button" class="data-detail"><span data-slot="count-mon3"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-tue3"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-wed3"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-thu3"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-fri3"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-sat3"></span>人</button></td>
+          </tr>
+          <tr>
+            <th class="period-header">4限</th>
+            <td><button type="button" class="data-detail"><span data-slot="count-mon4"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-tue4"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-wed4"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-thu4"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-fri4"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-sat4"></span>人</button></td>
+          </tr>
+          <tr>
+            <th class="period-header">5限</th>
+            <td><button type="button" class="data-detail"><span data-slot="count-mon5"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-tue5"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-wed5"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-thu5"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-fri5"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-sat5"></span>人</button></td>
+          </tr>
+          <tr>
+            <th class="period-header">6限</th>
+            <td><button type="button" class="data-detail"><span data-slot="count-mon6"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-tue6"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-wed6"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-thu6"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-fri6"></span>人</button></td>
+            <td><button type="button" class="data-detail"><span data-slot="count-sat6"></span>人</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <br>
     <button type="button" class="btn primary big" data-act="edit-schedule">自分の参加スケジュールを編集する</button>
+  </div>
+
+    <!--
     <div class="segment">
       <label><input type="radio" name="shift-day" value="月" checked><span>月</span></label>
       <label><input type="radio" name="shift-day" value="火"><span>火</span></label>
@@ -46,6 +130,8 @@
       <div class="row" data-slot="people"></div>
     </div>
   </div>
+  -->
+
 
   <div class="list" data-section="members" hidden>
     <div class="segment">
