@@ -33,7 +33,10 @@ function countBySlot(bySlot) {
 function renderShift(bySlot) {
   for (const [key, count] of Object.entries(countBySlot(bySlot))) {
     const el = document.querySelector(`[data-slot="count-${key}"]`);
-    if (el) el.textContent = count;
+    if (!el) continue;
+    el.textContent = count;
+    el.dataset.act = "slot-detail";   // 押せる目印
+    el.dataset.key = key;             // どのコマか
   }
 }
 
@@ -81,6 +84,19 @@ export function render() {
 export const changes = { schedule: render };
 
 export const actions = {
+    "slot-detail"(el) {
+    const key = el.dataset.key;                       // "mon0"
+    const people = scheduleList()[key].sort(byRank);
+    const dialog = $("#dialog-slot");
+    fill(dialog, { title: `${DAY_KEYS[key.slice(0, 3)]}曜 ${SLOTS[Number(key.slice(3))]}` });
+    $("#slot-people", dialog).replaceChildren(...people.map((p) => {
+      const li = document.createElement("li");
+      li.textContent = `${p.name}（${p.rank}級）`;
+      return li;
+    }));
+    $("#slot-empty", dialog).hidden = people.length > 0;
+    dialog.showModal();
+  },
   member(button) {
     const m = member(button.dataset.id);
     const t = totalRecord(state.matches, m.id);

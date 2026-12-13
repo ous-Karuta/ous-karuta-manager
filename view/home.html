@@ -1,5 +1,13 @@
 <!-- ホーム画面 -->
 <section data-screen="home" hidden>
+  <details class="help">
+    <summary>使い方</summary>
+    <ul>
+      <li>「対戦希望を投稿する」から、曜日・コマ・相手を選んで募集します。</li>
+      <li>募集の「対戦を申し込む（確定）」を押すと、すぐに成立します。</li>
+      <li>自分の級が変わったら、上の欄で選び直してください。</li>
+    </ul>
+  </details>
   <div class="card me">
     <div><p class="name" id="my-name"></p><p class="sub" id="my-grade"></p></div>
     <label class="inline">現在の級
@@ -22,7 +30,7 @@
   <div class="list" id="list-my-rank"></div>
   <h2 data-heading="others">その他の募集</h2>
   <div class="list" id="list-others"></div>
-  <p class="empty" id="no-requests">いま申し込める募集はありません。</p>
+  <p class="empty" id="no-requests">今申し込める募集はありません。</p>
   <h2 data-heading="mine">自分の募集</h2>
   <div class="list" id="list-mine"></div>
 </section>

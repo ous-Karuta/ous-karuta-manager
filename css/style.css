@@ -84,7 +84,7 @@ input:not([type=checkbox]):not([type=radio]), select { width:100%; min-height:48
   width: 100%;
   border-collapse: collapse; /* 二重線を1本にまとめる（必須） */
   text-align: center;
-  font-size: 14px;
+  font-size: 20px;
 }
 .table-grid {
   overflow-x: auto;
@@ -186,3 +186,8 @@ dialog::backdrop { background:#0007; }
 section, .list, .group { display:flex; flex-direction:column; gap:12px; }
 .group { gap:10px; }
 [hidden] { display:none !important; }
+
+/*使い方*/
+.help { background:var(--main-soft); border-radius:12px; padding:0 14px; font-size:14px; }
+.help summary { min-height:44px; line-height:44px; font-weight:700; color:var(--main); cursor:pointer; }
+.help ul { padding:0 0 12px 1.2em; }
